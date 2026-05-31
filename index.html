@@ -15,6 +15,9 @@
     <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
     <link rel="stylesheet" href="styles.css">
     <script src="translations.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
     <script src="api.js" defer></script>
     <script src="i18n-manager.js"></script>
     <script src="navbar.js" defer></script>
@@ -205,7 +208,7 @@
     </header>
 
     <!-- How it Works Section -->
-    <section class="section" style="padding: 100px 0 60px; background: #fdfdfd; position: relative; overflow: hidden;">
+    <section class="section how-it-works-section" style="padding: 100px 0 60px; background: #fdfdfd; position: relative; overflow: hidden;">
         <div class="container">
             <div class="section-header-premium" style="text-align: center; margin-bottom: 70px;">
                 <span class="section-tag-premium" data-i18n="how_it_works_title">كيف يعمل lharfa.ma؟</span>
@@ -216,9 +219,9 @@
             <div class="how-it-works-grid"
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; position: relative;">
                 <!-- Step 1 -->
-                <div class="hover-float"
+                <div class="hover-float how-step-card"
                     style="background: white; padding: 40px; border-radius: 40px; border: 1px solid var(--border-color); text-align: center; position: relative; z-index: 1;">
-                    <div
+                    <div class="how-step-icon"
                         style="width: 80px; height: 80px; background: rgba(255, 63, 0, 0.1); color: var(--primary-orange); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 32px;">
                         <i data-lucide="search"></i>
                     </div>
@@ -229,9 +232,9 @@
                 </div>
 
                 <!-- Step 2 -->
-                <div class="hover-float"
+                <div class="hover-float how-step-card"
                     style="background: white; padding: 40px; border-radius: 40px; border: 1px solid var(--border-color); text-align: center; position: relative; z-index: 1;">
-                    <div
+                    <div class="how-step-icon"
                         style="width: 80px; height: 80px; background: rgba(255, 63, 0, 0.1); color: var(--primary-orange); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 32px;">
                         <i data-lucide="message-square"></i>
                     </div>
@@ -242,9 +245,9 @@
                 </div>
 
                 <!-- Step 3 -->
-                <div class="hover-float"
+                <div class="hover-float how-step-card"
                     style="background: white; padding: 40px; border-radius: 40px; border: 1px solid var(--border-color); text-align: center; position: relative; z-index: 1;">
-                    <div
+                    <div class="how-step-icon"
                         style="width: 80px; height: 80px; background: rgba(255, 63, 0, 0.1); color: var(--primary-orange); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 32px;">
                         <i data-lucide="check-circle"></i>
                     </div>
@@ -787,6 +790,7 @@
             });
         });
     </script>
+    <script src="platform-actions.js"></script>
 </body>
 
 </html>

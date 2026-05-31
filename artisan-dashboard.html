@@ -13,6 +13,9 @@
     <script src="https://unpkg.com/lucide@0.344.0"></script>
     <link rel="stylesheet" href="styles.css">
     <script src="translations.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
     <script src="api.js" defer></script>
     <script src="i18n-manager.js" defer></script>
     <script src="dashboard-common.js" defer></script>
@@ -1407,8 +1410,8 @@
                         </div>
 
                         <button class="btn-premium btn-outline-premium"
-                            style="width: 100%; height: 55px; opacity: 0.7; pointer-events: none;"
-                            data-i18n="current_plan">باقتك الحالية</button>
+                            style="width: 100%; height: 55px; opacity: 0.7; cursor: default;"
+                            onclick="PlatformActions.currentPlan()" data-i18n="current_plan">باقتك الحالية</button>
                     </div>
 
                     <!-- Elite/Pro Plan -->
@@ -2346,6 +2349,7 @@
             if (window.I18nManager) window.I18nManager.updateDOM();
         });
     </script>
+    <script src="platform-actions.js"></script>
 </body>
 
 </html>

@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="styles.css">
     <script src="translations.js"></script>
     <script src="i18n-manager.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
     <script src="api.js" defer></script>
     <script src="navbar.js" defer></script>
     <style>
@@ -400,7 +403,7 @@
                         <span class="checkmark"><i data-lucide="check"></i></span>
                         <span style="font-size:14px; color:#94A3B8; font-weight:700;" data-i18n="remember_me">تذكرني على هذا الجهاز</span>
                     </label>
-                    <a href="#" class="text-red" style="font-size: 13px; font-weight: 800;" data-i18n="forgot_password">نسيت كلمة المرور؟</a>
+                    <a href="#" onclick="PlatformActions.forgotPassword(); return false;" class="text-red" style="font-size: 13px; font-weight: 800;" data-i18n="forgot_password">نسيت كلمة المرور؟</a>
                 </div>
 
                 <button type="submit" class="login-submit-btn" id="loginBtn">
@@ -501,6 +504,7 @@
             if (window.lucide) lucide.createIcons();
         });
     </script>
+    <script src="platform-actions.js"></script>
 </body>
 
 </html>

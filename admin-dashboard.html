@@ -14,6 +14,9 @@
     
     <!-- API Integration -->
     <script src="translations.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
     <script src="api.js"></script>
     <script src="i18n-manager.js" defer></script>
 
@@ -670,11 +673,495 @@
             .content-area { padding: 1.5rem; }
             .search-container { width: 250px; }
         }
+    
+
+        /* --- Admin Mobile Shell Polish --- */
+        .admin-menu-btn,
+        .admin-mobile-backdrop {
+            display: none;
+        }
+
+        @media (max-width: 992px) {
+            body {
+                display: block;
+                overflow: hidden;
+            }
+
+            .admin-menu-btn {
+                width: 44px;
+                height: 44px;
+                border: 1px solid var(--border-color);
+                background: rgba(255, 255, 255, 0.06);
+                color: var(--text-primary);
+                border-radius: 14px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .admin-mobile-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(2, 6, 23, 0.72);
+                backdrop-filter: blur(4px);
+                z-index: 98;
+            }
+
+            body.sidebar-open .admin-mobile-backdrop {
+                display: block;
+            }
+
+            .sidebar {
+                top: 0;
+                right: calc(-1 * var(--sidebar-width));
+                height: 100dvh;
+                box-shadow: -30px 0 80px rgba(0, 0, 0, 0.4);
+            }
+
+            .sidebar.open {
+                right: 0;
+            }
+
+            .main-wrapper {
+                width: 100%;
+                height: 100dvh;
+            }
+
+            .top-nav {
+                height: auto;
+                min-height: 68px;
+                padding: 12px 14px;
+                gap: 10px;
+                position: sticky;
+                top: 0;
+            }
+
+            .search-container {
+                flex: 1;
+                min-width: 0;
+                width: auto;
+            }
+
+            .admin-profile {
+                gap: 8px;
+            }
+
+            .admin-profile > div:last-child {
+                display: none;
+            }
+
+            .content-area {
+                padding: 18px 14px 96px;
+            }
+
+            .page-title {
+                margin-bottom: 18px;
+            }
+
+            .page-title h1 {
+                font-size: 1.7rem;
+                line-height: 1.2;
+            }
+
+            .page-title p {
+                font-size: 0.92rem;
+                line-height: 1.6;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .stat-card,
+            .panel {
+                border-radius: 18px;
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+            }
+
+            .stat-label {
+                font-size: 0.78rem;
+                line-height: 1.4;
+            }
+
+            .stat-icon {
+                width: 38px;
+                height: 38px;
+            }
+
+            .dashboard-grid {
+                gap: 14px;
+                margin-bottom: 18px;
+            }
+
+            .panel-header {
+                align-items: stretch;
+                margin-bottom: 14px;
+            }
+
+            .panel-title {
+                font-size: 1rem;
+                line-height: 1.4;
+            }
+
+            .filter-group {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .filter-select,
+            .search-input {
+                min-height: 44px;
+                font-size: 0.86rem;
+            }
+
+            .table-container {
+                margin-inline: -14px;
+                padding-inline: 14px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .elite-table {
+                min-width: 720px;
+            }
+
+            .elite-table th,
+            .elite-table td {
+                padding: 12px 10px;
+                font-size: 0.82rem;
+                white-space: nowrap;
+            }
+
+            .activity-item {
+                padding: 12px;
+            }
+
+            .modal {
+                width: calc(100% - 24px);
+                max-height: calc(100dvh - 28px);
+                overflow-y: auto;
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            #addProductForm {
+                grid-template-columns: 1fr !important;
+            }
+
+            #addProductForm > div,
+            #addProductForm .modal-actions {
+                grid-column: auto !important;
+            }
+
+            .modal-actions {
+                flex-direction: column-reverse;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-btn {
+                display: none;
+            }
+        }
+
+    
+
+        /* --- Admin Settings Polish --- */
+        .settings-shell {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .settings-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.3rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 26px;
+            background:
+                linear-gradient(135deg, rgba(255, 63, 0, 0.13), rgba(255, 63, 0, 0.02) 48%),
+                rgba(15, 23, 42, 0.48);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.16);
+        }
+
+        .settings-hero h2 {
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-bottom: 0.35rem;
+        }
+
+        .settings-hero p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .settings-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.22);
+            background: rgba(16, 185, 129, 0.1);
+            color: #D1FAE5;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .settings-status-pill::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--success);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.9);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .settings-card {
+            min-height: 100%;
+            padding: 1.55rem;
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015)),
+                var(--card-bg);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+        }
+
+        .settings-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .settings-card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.12rem;
+            font-weight: 950;
+        }
+
+        .settings-card-title i {
+            color: var(--accent);
+        }
+
+        .settings-card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .settings-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .settings-field label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: rgba(248, 250, 252, 0.92);
+            font-size: 0.86rem;
+            font-weight: 850;
+            margin-bottom: 0.45rem;
+        }
+
+        .settings-field .hint {
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .settings-input-wrap {
+            position: relative;
+        }
+
+        .settings-input,
+        .settings-select {
+            width: 100%;
+            min-height: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-weight: 800;
+            outline: none;
+            padding: 0 14px;
+            transition: 0.25s;
+        }
+
+        .settings-select {
+            appearance: none;
+            padding-left: 38px;
+            color-scheme: dark;
+        }
+
+        .settings-input:focus,
+        .settings-select:focus {
+            border-color: rgba(255, 63, 0, 0.55);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 4px rgba(255, 63, 0, 0.08);
+        }
+
+        .settings-suffix {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-weight: 900;
+            pointer-events: none;
+        }
+
+        .settings-logo-box,
+        .settings-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .settings-logo-box img {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            border-radius: 16px;
+            padding: 7px;
+            background: #05070A;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .settings-toggle-text strong {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 950;
+            margin-bottom: 3px;
+        }
+
+        .settings-toggle-text span {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .settings-switch {
+            width: 52px;
+            height: 30px;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.25);
+            padding: 3px;
+            cursor: pointer;
+            transition: 0.25s;
+            flex-shrink: 0;
+        }
+
+        .settings-switch span {
+            display: block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            transform: translateX(-22px);
+            transition: 0.25s;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .settings-switch.is-on {
+            background: var(--success);
+        }
+
+        .settings-switch.is-on span {
+            transform: translateX(0);
+        }
+
+        .settings-save-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 0.25rem;
+        }
+
+        .settings-save-row .btn {
+            flex: 1;
+            min-height: 50px;
+        }
+
+        @media (max-width: 1280px) {
+            .settings-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .settings-card.security-card {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .settings-hero {
+                align-items: flex-start;
+                flex-direction: column;
+                border-radius: 22px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-card.security-card {
+                grid-column: auto;
+            }
+
+            .settings-card {
+                padding: 1.1rem;
+                border-radius: 22px;
+            }
+
+            .settings-logo-box,
+            .settings-toggle-row {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+
     </style>
     <link rel="stylesheet" href="mobile.css">
 </head>
 
 <body>
+    <div class="admin-mobile-backdrop" id="adminMobileBackdrop" onclick="toggleAdminSidebar(false)"></div>
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo">
@@ -721,13 +1208,16 @@
     <div class="main-wrapper">
         <!-- TOP NAV -->
         <header class="top-nav">
+            <button class="admin-menu-btn" id="adminMenuBtn" type="button" aria-label="فتح القائمة" onclick="toggleAdminSidebar()">
+                <i data-lucide="menu"></i>
+            </button>
             <div class="search-container">
                 <i data-lucide="search"></i>
                 <input type="text" class="search-input" placeholder="بحث شامل في النظام..." id="globalSearch">
             </div>
 
             <div class="admin-profile">
-                <button class="notification-btn">
+                <button class="notification-btn" type="button" onclick="PlatformActions.showNotifications()">
                     <i data-lucide="bell"></i>
                     <span class="notification-dot"></span>
                 </button>
@@ -956,88 +1446,128 @@
                     <h1>الإعدادات العامة</h1>
                     <p>تخصيص منصة lharfa.ma والتحكم الكامل في النظام</p>
                 </div>
-                
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
-                    <!-- Platform Identity -->
-                    <div class="panel">
-                        <h3 class="panel-title" style="margin-bottom: 1.5rem;"><i data-lucide="info"></i> هوية المنصة</h3>
-                        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
-                            <div>
-                                <label>اسم الموقع</label>
-                                <input type="text" class="search-input" value="lharfa.ma" style="padding-right: 15px;">
-                            </div>
-                            <div>
-                                <label>البريد الإلكتروني الرسمي</label>
-                                <input type="email" class="search-input" value="admin@lharfa.ma" style="padding-right: 15px;">
-                            </div>
-                            <div>
-                                <label>نسبة عمولة المنصة (%)</label>
-                                <div style="position: relative;">
-                                    <input type="number" class="search-input" value="15" style="padding-right: 15px;">
-                                    <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-weight: 800;">%</span>
+
+                <div class="settings-shell">
+                    <div class="settings-hero">
+                        <div>
+                            <h2>مركز إعدادات المنصة</h2>
+                            <p>تحكم في هوية lharfa.ma، وضعية التشغيل، التسجيل، والأمان من مكان واحد واضح ومنظم.</p>
+                        </div>
+                        <div class="settings-status-pill" id="settingsStatusPill">النظام مباشر</div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <section class="settings-card">
+                            <div class="settings-card-header">
+                                <div>
+                                    <h3 class="settings-card-title"><i data-lucide="badge-info"></i> هوية المنصة</h3>
+                                    <p class="settings-card-subtitle">المعلومات الأساسية التي تظهر للزبائن والحرفيين.</p>
                                 </div>
                             </div>
-                            <div>
-                                <label>شعار المنصة</label>
-                                <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 15px; border: 1px solid var(--border-color);">
-                                    <img src="logo1.png" id="settingsLogoPreview" style="width: 60px; height: 60px; object-fit: contain; background: var(--bg-dark); padding: 5px; border-radius: 10px;">
-                                    <div style="flex: 1;">
-                                        <button class="btn btn-secondary" style="font-size: 0.8rem; width: 100%;" onclick="document.getElementById('logoUploadInput').click()">تغيير الشعار</button>
+
+                            <div class="settings-form">
+                                <div class="settings-field">
+                                    <label for="platformName">اسم الموقع <span class="hint">Brand</span></label>
+                                    <input id="platformName" type="text" class="settings-input" value="lharfa.ma">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="platformEmail">البريد الإلكتروني الرسمي <span class="hint">Support</span></label>
+                                    <input id="platformEmail" type="email" class="settings-input" value="admin@lharfa.ma" dir="ltr">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="platformCommission">نسبة عمولة المنصة <span class="hint">%</span></label>
+                                    <div class="settings-input-wrap">
+                                        <input id="platformCommission" type="number" min="0" max="50" class="settings-input" value="15">
+                                        <span class="settings-suffix">%</span>
+                                    </div>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label>شعار المنصة</label>
+                                    <div class="settings-logo-box">
+                                        <img src="logo1.png" id="settingsLogoPreview" alt="lharfa.ma logo">
+                                        <button class="btn btn-secondary" type="button" onclick="document.getElementById('logoUploadInput').click()">
+                                            <i data-lucide="image-up"></i>
+                                            تغيير الشعار
+                                        </button>
                                         <input type="file" id="logoUploadInput" accept="image/*" style="display: none;">
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        </section>
 
-                    <!-- System Controls -->
-                    <div class="panel">
-                        <h3 class="panel-title" style="margin-bottom: 1.5rem;"><i data-lucide="cpu"></i> التحكم في النظام</h3>
-                        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
-                            <div>
-                                <label>وضعية الموقع</label>
-                                <select class="search-input">
-                                    <option value="live" selected>🟢 وضع التشغيل المباشر (Live)</option>
-                                    <option value="maintenance">🟠 وضع الصيانة (Maintenance)</option>
-                                    <option value="private">🔴 وضع التطوير الخاص (Private)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label>العملة الافتراضية</label>
-                                <select class="search-input">
-                                    <option value="MAD" selected>درهم مغربي (DH)</option>
-                                    <option value="USD">دولار أمريكي ($)</option>
-                                    <option value="EUR">يورو (€)</option>
-                                </select>
-                            </div>
-                            <div style="padding: 15px; border-radius: 15px; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.1);">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <div>
-                                        <div style="font-weight: 800; font-size: 0.9rem;">التسجيل المفتوح</div>
-                                        <div style="font-size: 0.75rem; color: var(--text-secondary);">السماح للحرفيين بالتسجيل الجديد</div>
-                                    </div>
-                                    <div style="width: 40px; height: 20px; background: var(--success); border-radius: 20px; position: relative; cursor: pointer;">
-                                        <div style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; background: white; border-radius: 50%;"></div>
-                                    </div>
+                        <section class="settings-card">
+                            <div class="settings-card-header">
+                                <div>
+                                    <h3 class="settings-card-title"><i data-lucide="sliders-horizontal"></i> التحكم في النظام</h3>
+                                    <p class="settings-card-subtitle">أوضاع التشغيل العامة والتسجيل والعملات.</p>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Security -->
-                    <div class="panel">
-                        <h3 class="panel-title" style="margin-bottom: 1.5rem;"><i data-lucide="shield-lock"></i> الأمان المتقدم</h3>
-                        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
-                            <div>
-                                <label>كلمة مرور الإدارة الحالية</label>
-                                <input type="password" class="search-input" value="••••••••••••" style="padding-right: 15px;">
+                            <div class="settings-form">
+                                <div class="settings-field">
+                                    <label for="platformMode">وضعية الموقع</label>
+                                    <select id="platformMode" class="settings-select" onchange="updateSettingsStatus()">
+                                        <option value="live" selected>وضع التشغيل المباشر (Live)</option>
+                                        <option value="maintenance">وضع الصيانة (Maintenance)</option>
+                                        <option value="private">وضع التطوير الخاص (Private)</option>
+                                    </select>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="platformCurrency">العملة الافتراضية</label>
+                                    <select id="platformCurrency" class="settings-select">
+                                        <option value="MAD" selected>درهم مغربي (DH)</option>
+                                        <option value="USD">دولار أمريكي ($)</option>
+                                        <option value="EUR">يورو (€)</option>
+                                    </select>
+                                </div>
+
+                                <div class="settings-toggle-row">
+                                    <div class="settings-toggle-text">
+                                        <strong>التسجيل المفتوح</strong>
+                                        <span>السماح للحرفيين بإنشاء حسابات جديدة</span>
+                                    </div>
+                                    <button id="registrationToggle" type="button" class="settings-switch is-on" aria-label="تفعيل التسجيل" onclick="toggleRegistrationSetting()">
+                                        <span></span>
+                                    </button>
+                                </div>
                             </div>
-                            <div>
-                                <label>تغيير كلمة المرور</label>
-                                <input type="password" class="search-input" placeholder="كلمة المرور الجديدة" style="padding-right: 15px;">
+                        </section>
+
+                        <section class="settings-card security-card">
+                            <div class="settings-card-header">
+                                <div>
+                                    <h3 class="settings-card-title"><i data-lucide="shield-lock"></i> الأمان المتقدم</h3>
+                                    <p class="settings-card-subtitle">تحديث كلمة مرور الإدارة وحماية الحساب.</p>
+                                </div>
                             </div>
-                            <button class="btn btn-primary" style="width: 100%;" onclick="saveSettings()">حفظ كافة التغييرات</button>
-                        </div>
+
+                            <div class="settings-form">
+                                <div class="settings-field">
+                                    <label for="currentAdminPassword">كلمة مرور الإدارة الحالية</label>
+                                    <input id="currentAdminPassword" type="password" class="settings-input" value="••••••••••••" autocomplete="current-password">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="newAdminPassword">تغيير كلمة المرور</label>
+                                    <input id="newAdminPassword" type="password" class="settings-input" placeholder="كلمة المرور الجديدة" autocomplete="new-password">
+                                </div>
+
+                                <div class="settings-save-row">
+                                    <button class="btn btn-secondary" type="button" onclick="resetSettingsForm()">
+                                        <i data-lucide="rotate-ccw"></i>
+                                        استرجاع
+                                    </button>
+                                    <button class="btn btn-primary" type="button" onclick="saveSettings()">
+                                        <i data-lucide="save"></i>
+                                        حفظ التغييرات
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -1140,6 +1670,16 @@
             initCharts();
             
             // Search listener
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    toggleAdminSidebar(false);
+                    closeModal();
+                    closeProductModal();
+                }
+            });
+
+            initSettingsForm();
+
             document.getElementById('globalSearch').addEventListener('input', (e) => {
                 const term = e.target.value.toLowerCase();
                 filterAllTables(term);
@@ -1169,6 +1709,15 @@
         }
 
         // --- SPA NAVIGATION ---
+
+        function toggleAdminSidebar(force) {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+            const shouldOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', shouldOpen);
+            document.body.classList.toggle('sidebar-open', shouldOpen);
+        }
+
         function showView(viewId, el) {
             document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
@@ -1178,6 +1727,7 @@
             
             // Refresh data on view switch if needed
             if (viewId !== 'overview') renderTables(viewId);
+            toggleAdminSidebar(false);
         }
 
         // --- RENDERING ---
@@ -1244,8 +1794,8 @@
                     <td><div style="display:flex; align-items:center; gap:5px;"><i data-lucide="star" size="14" style="color:var(--warning); fill:var(--warning);"></i> ${a.rating}</div></td>
                     <td><span class="badge badge-active">${a.status || 'نشط'}</span></td>
                     <td>
-                        <button class="action-btn" title="تعديل"><i data-lucide="edit-3" size="16"></i></button>
-                        <button class="action-btn" title="مراجعة الوثائق" style="color: var(--warning)"><i data-lucide="file-text" size="16"></i></button>
+                        <button class="action-btn" title="تعديل" onclick="PlatformActions.adminEdit()"><i data-lucide="edit-3" size="16"></i></button>
+                        <button class="action-btn" title="مراجعة الوثائق" style="color: var(--warning)" onclick="PlatformActions.adminDetails()"><i data-lucide="file-text" size="16"></i></button>
                         <button class="action-btn" title="حظر" onclick="openQuickAction('ban-user', '${a.name}')"><i data-lucide="slash" size="16"></i></button>
                     </td>
                 </tr>
@@ -1286,7 +1836,7 @@
                     <td>${c.count || 0}</td>
                     <td><span class="badge badge-active">نشط</span></td>
                     <td>
-                        <button class="action-btn" title="عرض التفاصيل"><i data-lucide="eye" size="16"></i></button>
+                        <button class="action-btn" title="عرض التفاصيل" onclick="PlatformActions.adminDetails()"><i data-lucide="eye" size="16"></i></button>
                         <button class="action-btn" title="حذف" onclick="openQuickAction('delete-client', '${c.name}')"><i data-lucide="trash-2" size="16"></i></button>
                     </td>
                 </tr>
@@ -1303,7 +1853,7 @@
                     <td>بطاقة التعريف الوطنية</td>
                     <td>2024-05-14</td>
                     <td><span class="badge badge-pending">قيد المراجعة</span></td>
-                    <td><button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.7rem;">عرض الملف</button></td>
+                    <td><button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.7rem;" onclick="PlatformActions.adminDetails()">عرض الملف</button></td>
                     <td style="white-space: nowrap;">
                         <button class="action-btn approve" title="موافقة" onclick="openQuickAction('verify-artisan', '${a.name}')"><i data-lucide="check" size="16"></i></button>
                         <button class="action-btn reject" title="رفض" onclick="openQuickAction('reject-artisan', '${a.name}')"><i data-lucide="x" size="16"></i></button>
@@ -1333,7 +1883,7 @@
                     </td>
                     <td><span class="badge ${t.stock > 0 ? 'badge-active' : 'badge-banned'}">${t.stock > 0 ? 'متوفر' : 'منتهي'}</span></td>
                     <td>
-                        <button class="action-btn" title="تعديل"><i data-lucide="edit-3" size="16"></i></button>
+                        <button class="action-btn" title="تعديل" onclick="PlatformActions.adminEdit()"><i data-lucide="edit-3" size="16"></i></button>
                         <button class="action-btn" title="حذف" onclick="openQuickAction('delete-tool', '${t.name}')"><i data-lucide="trash-2" size="16"></i></button>
                     </td>
                 </tr>
@@ -1521,10 +2071,62 @@
         }
 
         // --- SETTINGS LOGIC ---
-        function saveSettings() {
-            showNotification("تم حفظ جميع التغييرات بنجاح");
+        function initSettingsForm() {
+            const saved = JSON.parse(localStorage.getItem('lharfa_admin_settings') || '{}');
+            if (saved.name) document.getElementById('platformName').value = saved.name;
+            if (saved.email) document.getElementById('platformEmail').value = saved.email;
+            if (saved.commission) document.getElementById('platformCommission').value = saved.commission;
+            if (saved.mode) document.getElementById('platformMode').value = saved.mode;
+            if (saved.currency) document.getElementById('platformCurrency').value = saved.currency;
+            const toggle = document.getElementById('registrationToggle');
+            toggle.classList.toggle('is-on', saved.registrationOpen !== false);
+            updateSettingsStatus();
         }
 
+        function updateSettingsStatus() {
+            const mode = document.getElementById('platformMode').value;
+            const pill = document.getElementById('settingsStatusPill');
+            const labels = {
+                live: 'النظام مباشر',
+                maintenance: 'وضع الصيانة',
+                private: 'وضع التطوير'
+            };
+            pill.textContent = labels[mode] || labels.live;
+        }
+
+        function toggleRegistrationSetting() {
+            document.getElementById('registrationToggle').classList.toggle('is-on');
+        }
+
+        function resetSettingsForm() {
+            localStorage.removeItem('lharfa_admin_settings');
+            document.getElementById('platformName').value = 'lharfa.ma';
+            document.getElementById('platformEmail').value = 'admin@lharfa.ma';
+            document.getElementById('platformCommission').value = '15';
+            document.getElementById('platformMode').value = 'live';
+            document.getElementById('platformCurrency').value = 'MAD';
+            document.getElementById('newAdminPassword').value = '';
+            document.getElementById('registrationToggle').classList.add('is-on');
+            updateSettingsStatus();
+            showNotification('تم استرجاع الإعدادات الافتراضية');
+        }
+
+        function saveSettings() {
+            const settings = {
+                name: document.getElementById('platformName').value.trim(),
+                email: document.getElementById('platformEmail').value.trim(),
+                commission: document.getElementById('platformCommission').value,
+                mode: document.getElementById('platformMode').value,
+                currency: document.getElementById('platformCurrency').value,
+                registrationOpen: document.getElementById('registrationToggle').classList.contains('is-on'),
+                updatedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('lharfa_admin_settings', JSON.stringify(settings));
+            document.getElementById('newAdminPassword').value = '';
+            updateSettingsStatus();
+            showNotification('تم حفظ الإعدادات بنجاح');
+        }
         document.getElementById('logoUploadInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -1543,6 +2145,7 @@
             window.location.href = 'login.html';
         }
     </script>
+    <script src="platform-actions.js"></script>
 </body>
 
 </html>
