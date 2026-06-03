@@ -1001,20 +1001,16 @@
     </div>
 
     <script>
-        // Mock Data for Client Demo
-        const clientMockData = {
-            bookings: [
-                { id: 201, artisan: "إسماعيل بناني", service: "إصلاح كهربائي", date: "2026-04-10", status: "accepted", avatar: "https://i.pravatar.cc/150?u=11" },
-                { id: 202, artisan: "سعد العلمي", service: "تركيب صنبور", date: "2026-04-12", status: "accepted", avatar: "https://i.pravatar.cc/150?u=12" },
-                { id: 203, artisan: "كريم الفاسي", service: "صباغة غرفة", date: "2026-03-25", status: "completed", avatar: "https://i.pravatar.cc/150?u=13" },
-                { id: 204, artisan: "هشام مبروك", service: "نجارة أبواب", date: "2026-04-20", status: "pending", avatar: "https://i.pravatar.cc/150?u=14" }
-            ],
-            chats: [
-                { id: 1, name: "إسماعيل بناني", msg: "أنا في الطريق ربع ساعة وأصل", time: "10:30", avatar: "https://i.pravatar.cc/150?u=11", online: true },
-                { id: 2, name: "سعد العلمي", msg: "تم الاتفاق، شكراً لك", time: "أمس", avatar: "https://i.pravatar.cc/150?u=12", online: false },
-                { id: 3, name: "ياسين الإدريسي", msg: "صافي، غدا مع 10 ان شاء الله", time: "أمس", avatar: "https://i.pravatar.cc/150?u=15", online: true }
-            ]
-        };
+        const clientDashboardData = { bookings: [], chats: [] };
+
+        async function loadClientDashboardData() {
+            if (!window.api) return clientDashboardData;
+            const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
+            const res = await api.getBookings(currentUser.id ? { client_id: currentUser.id } : {});
+            clientDashboardData.bookings = res.success ? (res.data || []) : [];
+            clientDashboardData.chats = [];
+            return clientDashboardData;
+        }
 
         function t(key) {
             return (window.I18nManager && window.I18nManager.getString(key)) || key;
@@ -1058,7 +1054,7 @@
         function renderClientOverview() {
             const list = document.getElementById('overviewBookingList');
             if (!list) return;
-            const active = clientMockData.bookings.filter(b => b.status === 'accepted' || b.status === 'pending');
+            const active = clientDashboardData.bookings.filter(b => b.status === 'accepted' || b.status === 'pending');
 
             list.innerHTML = active.map(booking => `
                 <div class="booking-card-premium">
@@ -1084,25 +1080,25 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function renderOverviewMessages() {
+        async function renderOverviewMessages() {
             const list = document.getElementById('overviewMessageList');
             if (!list) return;
 
             const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
             const clientId = String(currentUser.id || 'guest');
-            const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
+            const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
             
             const threads = {};
             allMessages.forEach(m => {
-                if (String(m.senderId) === clientId || String(m.receiverId) === clientId) {
-                    const otherId = String(m.senderId === clientId ? m.receiverId : m.senderId);
-                    if (!threads[otherId] || new Date(m.timestamp) > new Date(threads[otherId].timestamp)) {
+                if (String(m.senderId || m.sender_id) === clientId || String(m.receiverId || m.receiver_id) === clientId) {
+                    const otherId = String((m.senderId || m.sender_id) === clientId ? (m.receiverId || m.receiver_id) : (m.senderId || m.sender_id));
+                    if (!threads[otherId] || new Date(m.timestamp || m.created_at) > new Date(threads[otherId].timestamp)) {
                         threads[otherId] = {
                             id: otherId,
-                            name: m.senderId === clientId ? (m.receiverName || 'حرفي') : m.senderName,
+                            name: (m.senderId || m.sender_id) === clientId ? (m.receiverName || m.receiver_name || 'حرفي') : (m.senderName || m.sender_name),
                             msg: m.content,
-                            timestamp: m.timestamp,
-                            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || 'A')}&background=random&color=fff`
+                            timestamp: m.timestamp || m.created_at,
+                            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || m.sender_name || 'A')}&background=random&color=fff`
                         };
                     }
                 }
@@ -1137,9 +1133,9 @@
             const list = document.getElementById('fullBookingList');
             if (!list) return;
             
-            let filtered = clientMockData.bookings;
+            let filtered = clientDashboardData.bookings;
             if (filterStatus !== 'all') {
-                filtered = clientMockData.bookings.filter(b => b.status === filterStatus);
+                filtered = clientDashboardData.bookings.filter(b => b.status === filterStatus);
             }
 
             list.innerHTML = filtered.map(booking => `
@@ -1173,11 +1169,15 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function cancelBooking(id) {
-            if (confirm(t('confirm_cancel_booking') || 'هل أنت متأكد من إلغاء هذا الحجز؟')) {
-                clientMockData.bookings = clientMockData.bookings.filter(b => b.id !== id);
-                renderFullBookings();
+        async function cancelBooking(id) {
+            if (!confirm(t('confirm_cancel_booking') || '?? ??? ????? ?? ????? ??? ??????')) return;
+            const res = await api.cancelBooking(id);
+            if (res.success) {
+                await renderFullBookings();
+                await renderClientOverview();
                 if (window.DashboardManager) DashboardManager.showToast('booking_cancelled', 'success');
+            } else if (window.DashboardManager) {
+                DashboardManager.showToast(res.message || '???? ????? ?????', 'error');
             }
         }
 
@@ -1192,7 +1192,7 @@
         let activeChatId = null;
         let isRealChat = false;
 
-        function renderClientChats() {
+        async function renderClientChats() {
             const list = document.getElementById('clientChatList');
             if (!list) return;
 
@@ -1200,20 +1200,20 @@
             const clientId = String(currentUser.id || 'guest');
             
             // 1. Get real messages and group by artisan
-            const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
-            const clientMessages = allMessages.filter(m => String(m.senderId) === clientId || String(m.receiverId) === clientId);
+            const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
+            const clientMessages = allMessages.filter(m => String(m.senderId || m.sender_id) === clientId || String(m.receiverId || m.receiver_id) === clientId);
             
             const realThreads = {};
             clientMessages.forEach(m => {
-                const otherId = String(m.senderId === clientId ? m.receiverId : m.senderId);
-                if (!realThreads[otherId] || new Date(m.timestamp) > new Date(realThreads[otherId].timestamp)) {
+                const otherId = String((m.senderId || m.sender_id) === clientId ? (m.receiverId || m.receiver_id) : (m.senderId || m.sender_id));
+                if (!realThreads[otherId] || new Date(m.timestamp || m.created_at) > new Date(realThreads[otherId].timestamp)) {
                     realThreads[otherId] = {
                         id: otherId,
-                        name: m.senderId === clientId ? (m.receiverName || 'حرفي') : m.senderName,
+                        name: (m.senderId || m.sender_id) === clientId ? (m.receiverName || m.receiver_name || 'حرفي') : (m.senderName || m.sender_name),
                         msg: m.content,
-                        time: new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        timestamp: m.timestamp,
-                        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || 'A')}&background=random&color=fff`,
+                        time: new Date(m.timestamp || m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        timestamp: m.timestamp || m.created_at,
+                        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || m.sender_name || 'A')}&background=random&color=fff`,
                         online: true,
                         isReal: true
                     };
@@ -1221,7 +1221,7 @@
             });
 
             const realChats = Object.values(realThreads);
-            const combinedChats = [...realChats, ...clientMockData.chats];
+            const combinedChats = [...realChats, ...clientDashboardData.chats];
 
             list.innerHTML = combinedChats.map((chat, idx) => `
                 <div class="chat-list-item ${activeChatId === String(chat.id) ? 'active' : ''}" 
@@ -1244,7 +1244,7 @@
             // REMOVED: Automatic openClientChat call to allow user to see the list first
         }
 
-        function openClientChat(id, isReal = false) {
+        async function openClientChat(id, isReal = false) {
             activeChatId = String(id);
             isRealChat = isReal;
 
@@ -1259,27 +1259,27 @@
 
             let chatInfo;
             if (isReal) {
-                const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
+                const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
                 const thread = allMessages.filter(m => 
-                    (String(m.senderId) === clientId && String(m.receiverId) === activeChatId) ||
-                    (String(m.senderId) === activeChatId && String(m.receiverId) === clientId)
+                    (String(m.senderId || m.sender_id) === clientId && String(m.receiverId || m.receiver_id) === activeChatId) ||
+                    (String(m.senderId || m.sender_id) === activeChatId && String(m.receiverId || m.receiver_id) === clientId)
                 ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
                 if (thread.length > 0) {
-                    const otherMsg = thread.find(m => String(m.senderId) === activeChatId);
+                    const otherMsg = thread.find(m => String(m.senderId || m.sender_id) === activeChatId);
                     chatInfo = {
                         name: otherMsg ? otherMsg.senderName : 'حرفي',
                         avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(otherMsg ? otherMsg.senderName : 'A')}&background=random&color=fff`
                     };
                     body.innerHTML = thread.map(m => `
-                        <div class="chat-bubble ${String(m.senderId) === clientId ? 'bubble-out' : 'bubble-in'}">
+                        <div class="chat-bubble ${String(m.senderId || m.sender_id) === clientId ? 'bubble-out' : 'bubble-in'}">
                             ${m.content}
-                            <span class="chat-time">${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span class="chat-time">${new Date(m.timestamp || m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                     `).join('');
                 }
             } else {
-                chatInfo = clientMockData.chats.find(c => String(c.id) === activeChatId);
+                chatInfo = clientDashboardData.chats.find(c => String(c.id) === activeChatId);
                 if (chatInfo) {
                     body.innerHTML = `
                         <div class="chat-bubble bubble-in">
@@ -1306,7 +1306,7 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function sendChatMessage() {
+        async function sendChatMessage() {
             const inp = document.getElementById('chatMsgInput');
             const val = inp.value.trim();
             if (!val || !activeChatId) return;
@@ -1326,7 +1326,6 @@
 
             // Persistent Storage
             if (isRealChat) {
-                const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
                 const newMessage = {
                     id: Date.now(),
                     artisanId: activeChatId,
@@ -1338,8 +1337,7 @@
                     status: 'unread',
                     type: 'client_msg'
                 };
-                allMessages.push(newMessage);
-                localStorage.setItem('albane_messages', JSON.stringify(allMessages));
+                await api.addMessage(newMessage);
             }
 
             inp.value = '';
@@ -1371,23 +1369,25 @@
 
         async function saveClientProfile(btn) {
             const originalText = btn.innerHTML;
-            btn.innerHTML = `<i data-lucide="loader" class="spin"></i> ${t('saving') || 'جاري الحفظ...'}`;
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i> ' + (t('saving') || '???? ?????...');
             if (window.lucide) lucide.createIcons();
 
-            const user = JSON.parse(localStorage.getItem('albane_user') || localStorage.getItem('albane_user') || '{}');
+            const user = JSON.parse(localStorage.getItem('albane_user') || '{}');
             user.name = document.getElementById('cNameInput').value;
             user.email = document.getElementById('cEmailInput').value;
             user.phone = document.getElementById('cPhoneInput').value;
             user.city = document.getElementById('cCityInput').value;
+            user.role = user.role || 'client';
 
-            localStorage.setItem('albane_user', JSON.stringify(user));
-
-            setTimeout(() => {
-                btn.innerHTML = originalText;
+            const res = await api.updateProfile(user);
+            if (res.success) {
                 if (window.DashboardManager) DashboardManager.showToast('changes_saved_success', 'success');
                 loadClientProfile();
-                if (window.lucide) lucide.createIcons();
-            }, 1000);
+            } else if (window.DashboardManager) {
+                DashboardManager.showToast(res.message || '???? ??? ?????????', 'error');
+            }
+            btn.innerHTML = originalText;
+            if (window.lucide) lucide.createIcons();
         }
 
         function updatePassword() {

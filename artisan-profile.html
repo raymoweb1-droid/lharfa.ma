@@ -725,6 +725,10 @@
                 console.warn("API Offline, using defaults");
             }
 
+            if (!a) { window.location.href = 'artisans.html'; return; }
+
+            window.currentProfileArtisan = a;
+
             if (currentUser.role === 'artisan' && (!id || id === 'me' || id === '1' || String(currentUser.id) === String(id))) {
                 a = {
                     ...a,
@@ -756,41 +760,26 @@
 
         function renderGallery(images) {
             const grid = document.getElementById('pGallery');
-            const fallback = [
-                "https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=800",
-                "https://images.unsplash.com/photo-1540103395150-d2a8421e4284?q=80&w=800",
-                "https://images.unsplash.com/photo-1504148455328-c376907d081c?q=80&w=800"
-            ];
-            const list = images && images.length ? images : fallback;
-            grid.innerHTML = list.map(img => `
-                <div class="portfolio-item-elite">
-                    <img src="${img}" loading="lazy">
-                </div>
-            `).join('');
+            const list = images && images.length ? images : [];
+            grid.innerHTML = list.map((img) => '<div class="portfolio-item-elite"><img src="' + img + '" loading="lazy"></div>').join('')
+                || '<div style="grid-column: 1/-1; padding: 50px; text-align: center; color: #94A3B8; font-weight: 800;">?? ???? ??? ????? ???.</div>';
         }
 
-        function renderReviews() {
+        async function renderReviews() {
             const list = document.getElementById('pReviews');
-            const reviews = [
-                { name: "محمد أمين", date: "منذ يومين", msg: "خدمة ممتازة واحترافية عالية في العمل. الحرفي كان في الموعد وأنهى العمل بإتقان كبير." },
-                { name: "سارة الفاسي", date: "منذ أسبوع", msg: "أنصح بالتعامل معه، دقة في المواعيد وأسلوب راقٍ في التعامل." }
-            ];
-            list.innerHTML = reviews.map(r => `
-                <div class="review-card-elite">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
-                        <h4 style="font-weight: 900; font-size: 18px; color: #1E293B;">${r.name}</h4>
-                        <span style="font-size: 13px; color: #94A3B8; font-weight: 800;">${r.date}</span>
-                    </div>
-                    <div style="color: #F59E0B; margin-bottom: 15px; display: flex; gap: 4px;">
-                        <i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>
-                        <i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>
-                        <i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>
-                        <i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>
-                        <i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>
-                    </div>
-                    <p style="font-size: 16px; font-weight: 700; color: #64748B; line-height: 1.6;">${r.msg}</p>
-                </div>
-            `).join('');
+            const artisan = window.currentProfileArtisan || {};
+            const res = window.api ? await api.getReviews(artisan.id) : { success: true, data: [] };
+            const reviews = res.success ? (res.data || []) : [];
+            list.innerHTML = reviews.map((r) => {
+                const name = r.client || r.client_name || '????';
+                const stars = Array(Number(r.rating || 5)).fill('<i data-lucide="star" style="width: 14px; fill: #F59E0B;"></i>').join('');
+                return '<div class="review-card-elite">'
+                    + '<div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">'
+                    + '<h4 style="font-weight: 900; font-size: 18px; color: #1E293B;">' + name + '</h4>'
+                    + '<span style="font-size: 13px; color: #94A3B8; font-weight: 800;">' + (r.created_at ? r.created_at.slice(0, 10) : '') + '</span></div>'
+                    + '<div style="color: #F59E0B; margin-bottom: 15px; display: flex; gap: 4px;">' + stars + '</div>'
+                    + '<p style="font-size: 16px; font-weight: 700; color: #64748B; line-height: 1.6;">' + (r.comment || '') + '</p></div>';
+            }).join('') || '<div style="padding: 50px; text-align: center; color: #94A3B8; font-weight: 800;">?? ???? ??????? ???.</div>';
             if (window.lucide) lucide.createIcons();
         }
 
@@ -808,21 +797,32 @@
             document.body.style.overflow = '';
         }
 
-        document.getElementById('bookingForm').onsubmit = function (e) {
+        document.getElementById('bookingForm').onsubmit = async function (e) {
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
             const originalContent = btn.innerHTML;
-
-            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> جاري الإرسال...';
+            const artisan = window.currentProfileArtisan || {};
+            const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
+            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> ???? ???????...';
             lucide.createIcons();
-
-            setTimeout(() => {
-                alert('تم إرسال طلب الحجز بنجاح! سيتواصل معك الحرفي قريباً.');
+            const res = await api.addBooking({
+                artisan_id: artisan.id,
+                artisan: artisan.name || document.getElementById('pName').textContent,
+                client: currentUser.name || '',
+                service: document.getElementById('serviceType').value,
+                date: document.getElementById('bookingDate').value,
+                city: currentUser.city || artisan.city || '',
+                notes: document.getElementById('bookingAddress').value + ' ' + document.getElementById('bookingTime').value
+            });
+            if (res.success) {
+                alert('?? ????? ??? ????? ?????.');
                 closeBookingModal();
-                btn.innerHTML = originalContent;
-                lucide.createIcons();
                 e.target.reset();
-            }, 1500);
+            } else {
+                alert(res.message || '???? ????? ?????.');
+            }
+            btn.innerHTML = originalContent;
+            lucide.createIcons();
         };
 
         function openChatSession() {
@@ -840,40 +840,32 @@
             document.body.style.overflow = '';
         }
 
-        document.getElementById('messageForm').onsubmit = function (e) {
+        document.getElementById('messageForm').onsubmit = async function (e) {
             e.preventDefault();
-            const params = new URLSearchParams(window.location.search);
-            const artisanId = params.get('id') || '1';
+            const artisan = window.currentProfileArtisan || {};
             const btn = e.target.querySelector('button[type="submit"]');
-
             const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
-            const message = {
-                id: Date.now(),
-                artisanId: artisanId,
-                senderId: currentUser.id || 'guest',
-                senderName: document.getElementById('senderName').value,
-                senderAvatar: currentUser.avatar || '',
+            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> ???? ???????...';
+            lucide.createIcons();
+            const res = await api.addMessage({
+                artisan_id: artisan.id,
+                sender_id: currentUser.id || null,
+                sender_name: document.getElementById('senderName').value,
+                receiver_id: artisan.user_id || null,
+                receiver_name: artisan.name || '',
                 content: document.getElementById('messageContent').value,
-                timestamp: new Date().toISOString(),
                 status: 'unread',
                 type: 'client_msg'
-            };
-
-            // Save to localStorage (Simulation)
-            const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
-            allMessages.push(message);
-            localStorage.setItem('albane_messages', JSON.stringify(allMessages));
-
-            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> جاري الإرسال...';
-            lucide.createIcons();
-
-            setTimeout(() => {
-                alert('تم إرسال رسالتك بنجاح! ستصل للحرفي في لوحة تحكمه.');
+            });
+            if (res.success) {
+                alert('?? ????? ?????? ?????.');
                 closeMessageModal();
-                btn.innerHTML = '<i data-lucide="send"></i> إرسال الرسالة الآن';
-                lucide.createIcons();
                 e.target.reset();
-            }, 1200);
+            } else {
+                alert(res.message || '???? ????? ???????. ???? ?? ????? SQL ???? messages.');
+            }
+            btn.innerHTML = '<i data-lucide="send"></i> ????? ??????? ????';
+            lucide.createIcons();
         };
 
         window.onload = () => {

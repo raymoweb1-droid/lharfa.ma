@@ -1620,19 +1620,16 @@
     </div>
 
     <script>
-        // Mock Data for Demo
-        const mockData = {
-            orders: [
-                { id: 101, client: "جلال الرشيدي", service: "تركيب ألواح طاقة", location: "حي المحايطة، تارودانت", date: "2026-04-15", status: "new", avatar: "https://i.pravatar.cc/150?u=1" },
-                { id: 102, client: "فاطمة بوزيد", service: "إصلاح تسرب مياه", location: "درب أكادير، تارودانت", date: "2026-04-10", status: "accepted", avatar: "https://i.pravatar.cc/150?u=2" },
-                { id: 103, client: "أمين العلمي", service: "صيانة مكيف", location: "حي الوفاق، تارودانت", date: "2026-04-05", status: "completed", avatar: "https://i.pravatar.cc/150?u=3" },
-                { id: 104, client: "خديجة أمغار", service: "تبليط مطبخ", location: "المدينة القديمة، تارودانت", date: "2026-04-20", status: "pending", avatar: "https://i.pravatar.cc/150?u=4" }
-            ],
-            chats: [
-                { id: 1, name: "جلال الرشيدي", msg: "مرحباً يا إسماعيل، هل أنت متاح للعمل اليوم؟", time: "12:15", avatar: "https://i.pravatar.cc/150?u=1", online: true },
-                { id: 2, name: "فاطمة بوزيد", msg: "شكراً بزاف على الخدمة، كلشي مزيان.", time: "10:30", avatar: "https://i.pravatar.cc/150?u=2", online: false }
-            ]
-        };
+        const artisanDashboardData = { orders: [], chats: [] };
+
+        async function loadArtisanDashboardData() {
+            if (!window.api) return artisanDashboardData;
+            const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
+            const res = await api.getBookings(currentUser.id ? { artisan_id: currentUser.id } : {});
+            artisanDashboardData.orders = res.success ? (res.data || []) : [];
+            artisanDashboardData.chats = [];
+            return artisanDashboardData;
+        }
 
         function t(key) {
             return (window.I18nManager && window.I18nManager.getString(key)) || key;
@@ -1677,7 +1674,7 @@
         function renderOverview() {
             const list = document.getElementById('latestRequests');
             if (!list) return;
-            const newOrders = mockData.orders.filter(o => o.status === 'new');
+            const newOrders = artisanDashboardData.orders.filter(o => o.status === 'new');
 
             list.innerHTML = newOrders.map(order => `
                 <div class="order-card-premium" style="padding: 20px;">
@@ -1713,25 +1710,25 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function renderOverviewMessages() {
+        async function renderOverviewMessages() {
             const list = document.getElementById('latestMessages');
             if (!list) return;
 
             const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
             const artisanId = String(currentUser.id || '1');
-            const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
+            const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
             
             const threads = {};
             allMessages.forEach(m => {
-                if (String(m.artisanId) === artisanId) {
-                    const clientId = String(m.senderId === artisanId ? m.receiverId : m.senderId);
-                    if (!threads[clientId] || new Date(m.timestamp) > new Date(threads[clientId].timestamp)) {
+                if (String(m.artisanId || m.artisan_id) === artisanId) {
+                    const clientId = String((m.senderId || m.sender_id) === artisanId ? (m.receiverId || m.receiver_id) : (m.senderId || m.sender_id));
+                    if (!threads[clientId] || new Date(m.timestamp || m.created_at) > new Date(threads[clientId].timestamp)) {
                         threads[clientId] = {
                             id: clientId,
-                            name: m.senderId === artisanId ? (m.receiverName || 'زبون') : m.senderName,
+                            name: (m.senderId || m.sender_id) === artisanId ? (m.receiverName || m.receiver_name || 'زبون') : (m.senderName || m.sender_name),
                             msg: m.content,
-                            timestamp: m.timestamp,
-                            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || 'A')}&background=random&color=fff`
+                            timestamp: m.timestamp || m.created_at,
+                            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || m.sender_name || 'A')}&background=random&color=fff`
                         };
                     }
                 }
@@ -1763,7 +1760,7 @@
         }
 
         function updateOrderStatus(id, newStatus) {
-            const order = mockData.orders.find(o => o.id === id);
+            const order = artisanDashboardData.orders.find(o => o.id === id);
             if (order) {
                 order.status = newStatus;
                 if (window.DashboardManager) {
@@ -1774,7 +1771,8 @@
             }
         }
 
-        function renderFullOrders(filter = 'all') {
+        async function renderFullOrders(filter = 'all') {
+            await loadArtisanDashboardData();
             // Update filter buttons UI
             const filterContainer = document.querySelector('.orders-header-premium div');
             if (filterContainer) {
@@ -1794,7 +1792,7 @@
             const list = document.getElementById('fullOrdersList');
             if (!list) return;
 
-            const filtered = filter === 'all' ? mockData.orders : mockData.orders.filter(o => o.status === filter);
+            const filtered = filter === 'all' ? artisanDashboardData.orders : artisanDashboardData.orders.filter(o => o.status === filter);
 
             list.innerHTML = filtered.map(order => `
                 <div class="order-card-premium" style="border-inline-start: 6px solid ${getStatusColor(order.status)}; padding: 20px;">
@@ -1861,54 +1859,26 @@
             }
         }
 
-        function renderReviews() {
+        async function renderReviews() {
             const list = document.getElementById('artisanReviewsList');
             if (!list) return;
+            const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
+            const res = window.api ? await api.getReviews(currentUser.id) : { success: true, data: [] };
+            const reviews = res.success ? (res.data || []) : [];
 
-            const reviews = [
-                { id: 1, client: "جلال الرشيدي", rating: 5, comment: "معلم تبارك الله عليه، جا في الوقت ؤ صاوب ليا الضو بكل احترافية. كنصح به بزاف.", date: "أمس", avatar: "https://i.pravatar.cc/150?u=1" },
-                { id: 2, client: "فاطمة بوزيد", rating: 4, comment: "خدمة مزيانة ؤ نقي فخدمته. شوية ديال التأخير فالموعد ولكن النتيجة ممتازة.", date: "منذ 3 أيام", avatar: "https://i.pravatar.cc/150?u=2" },
-                { id: 3, client: "ياسين الإدريسي", rating: 5, comment: "أحسن تريسيان فكاع تارودانت. كيعرف اش كيدير ؤ التمن مناسب.", date: "منذ أسبوع", avatar: "https://i.pravatar.cc/150?u=5" }
-            ];
-
-            list.innerHTML = reviews.map(rev => `
-                <div class="glass-card-v3" style="padding: 30px; position: relative; overflow: hidden; transition: transform 0.4s ease;">
-                    <div style="position: absolute; top: -20px; left: -20px; opacity: 0.03;">
-                        <i data-lucide="quote" style="width: 100px; height: 100px; color: white;"></i>
-                    </div>
-                    
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; position: relative; z-index: 2;">
-                        <div style="display: flex; gap: 15px; align-items: center;">
-                            <div style="position: relative;">
-                                <img src="${rev.avatar}" style="width: 55px; height: 55px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(255,255,255,0.05);">
-                                <div style="position: absolute; bottom: -4px; left: -4px; width: 22px; height: 22px; background: #10B981; border-radius: 50%; border: 3px solid #0F172A; display: flex; align-items: center; justify-content: center;">
-                                    <i data-lucide="check" style="width: 10px; color: white;"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <h5 style="font-weight: 950; margin: 0; font-size: 17px; color: white;">${rev.client}</h5>
-                                <p style="font-size: 12px; color: var(--text-muted); font-weight: 800; margin-top: 2px;">${rev.date}</p>
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 2px; color: #F59E0B; background: rgba(245, 158, 11, 0.05); padding: 5px 10px; border-radius: 10px;">
-                            ${Array(rev.rating).fill('<i data-lucide="star" style="width: 12px; fill: #F59E0B;"></i>').join('')}
-                        </div>
-                    </div>
-                    
-                    <p style="font-size: 16px; line-height: 1.7; color: white; opacity: 0.95; font-weight: 800; margin-bottom: 25px; position: relative; z-index: 2; font-style: italic;">
-                        "${rev.comment}"
-                    </p>
-                    
-                    <div style="display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2;">
-                         <div style="display: flex; gap: 5px; color: #10B981; font-size: 11px; font-weight: 900; background: rgba(16, 185, 129, 0.05); padding: 5px 12px; border-radius: 50px;">
-                            <i data-lucide="shield" style="width: 12px;"></i> زبون موثق
-                        </div>
-                        <button class="btn-premium btn-outline-premium" style="padding: 10px 25px; border-radius: 15px; font-size: 14px; background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); font-weight: 950;" onclick="handleReviewReply(${rev.id})">
-                            <i data-lucide="reply" style="width: 16px;"></i> <span data-i18n="reply">رد</span>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+            list.innerHTML = reviews.map((rev) => {
+                const clientName = rev.client || rev.client_name || '????';
+                const avatar = rev.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(clientName) + '&background=FF4500&color=fff';
+                const stars = Array(Number(rev.rating || 5)).fill('<i data-lucide="star" style="width: 12px; fill: #F59E0B;"></i>').join('');
+                return '<div class="glass-card-v3" style="padding: 30px; position: relative; overflow: hidden; transition: transform 0.4s ease;">'
+                    + '<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; position: relative; z-index: 2;">'
+                    + '<div style="display: flex; gap: 15px; align-items: center;">'
+                    + '<img src="' + avatar + '" style="width: 55px; height: 55px; border-radius: 18px; object-fit: cover; border: 2px solid rgba(255,255,255,0.05);">'
+                    + '<div><h5 style="font-weight: 950; margin: 0; font-size: 17px; color: white;">' + clientName + '</h5>'
+                    + '<p style="font-size: 12px; color: var(--text-muted); font-weight: 800; margin-top: 2px;">' + (rev.created_at ? rev.created_at.slice(0, 10) : '') + '</p></div>'
+                    + '</div><div style="display: flex; gap: 2px; color: #F59E0B; background: rgba(245, 158, 11, 0.05); padding: 5px 10px; border-radius: 10px;">' + stars + '</div></div>'
+                    + '<p style="font-size: 16px; line-height: 1.7; color: white; opacity: 0.95; font-weight: 800; margin-bottom: 25px; position: relative; z-index: 2; font-style: italic;">"' + (rev.comment || '') + '"</p></div>';
+            }).join('') || '<div style="padding: 50px; text-align: center; opacity: 0.5; font-weight: 800;">?? ???? ??????? ???.</div>';
             if (window.lucide) lucide.createIcons();
         }
 
@@ -1928,7 +1898,7 @@
         let activeChatId = null;
         let isRealChat = false;
 
-        function renderArtisanChats() {
+        async function renderArtisanChats() {
             const list = document.getElementById('artisanChatList');
             if (!list) return;
 
@@ -1936,20 +1906,20 @@
             const artisanId = String(currentUser.id || '1');
             
             // 1. Get real messages and group by sender (client)
-            const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
-            const artisanMessages = allMessages.filter(m => String(m.artisanId) === artisanId);
+            const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
+            const artisanMessages = allMessages.filter(m => String(m.artisanId || m.artisan_id) === artisanId);
             
             const realThreads = {};
             artisanMessages.forEach(m => {
-                const clientId = String(m.senderId === artisanId ? m.receiverId : m.senderId);
-                if (!realThreads[clientId] || new Date(m.timestamp) > new Date(realThreads[clientId].timestamp)) {
+                const clientId = String((m.senderId || m.sender_id) === artisanId ? (m.receiverId || m.receiver_id) : (m.senderId || m.sender_id));
+                if (!realThreads[clientId] || new Date(m.timestamp || m.created_at) > new Date(realThreads[clientId].timestamp)) {
                     realThreads[clientId] = {
                         id: clientId,
-                        name: m.senderId === artisanId ? (m.receiverName || 'زبون') : m.senderName,
+                        name: (m.senderId || m.sender_id) === artisanId ? (m.receiverName || m.receiver_name || 'زبون') : (m.senderName || m.sender_name),
                         msg: m.content,
-                        time: new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        timestamp: m.timestamp,
-                        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName)}&background=random&color=fff`,
+                        time: new Date(m.timestamp || m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        timestamp: m.timestamp || m.created_at,
+                        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(m.senderName || m.sender_name)}&background=random&color=fff`,
                         online: true,
                         isReal: true
                     };
@@ -1957,7 +1927,7 @@
             });
 
             const realChats = Object.values(realThreads);
-            const combinedChats = [...realChats, ...mockData.chats];
+            const combinedChats = [...realChats, ...artisanDashboardData.chats];
 
             list.innerHTML = combinedChats.map((chat, idx) => `
                 <div class="chat-list-item ${activeChatId === String(chat.id) ? 'active' : ''}" 
@@ -1980,7 +1950,7 @@
             // REMOVED: Automatic openArtisanChat call to allow user to see the list first
         }
 
-        function openArtisanChat(id, isReal = false) {
+        async function openArtisanChat(id, isReal = false) {
             activeChatId = String(id);
             isRealChat = isReal;
 
@@ -1995,27 +1965,27 @@
 
             let chatInfo;
             if (isReal) {
-                const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
+                const allMessages = window.api ? ((await api.getMessages()).data || []) : [];
                 const thread = allMessages.filter(m => 
-                    (String(m.artisanId) === artisanId && String(m.senderId) === activeChatId) ||
-                    (String(m.senderId) === artisanId && String(m.receiverId) === activeChatId)
+                    (String(m.artisanId || m.artisan_id) === artisanId && String(m.senderId || m.sender_id) === activeChatId) ||
+                    (String(m.senderId || m.sender_id) === artisanId && String(m.receiverId || m.receiver_id) === activeChatId)
                 ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
                 if (thread.length > 0) {
-                    const firstMsg = thread.find(m => String(m.senderId) === activeChatId);
+                    const firstMsg = thread.find(m => String(m.senderId || m.sender_id) === activeChatId);
                     chatInfo = {
                         name: firstMsg ? firstMsg.senderName : 'زبون',
                         avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstMsg ? firstMsg.senderName : 'A')}&background=random&color=fff`
                     };
                     body.innerHTML = thread.map(m => `
-                        <div class="chat-bubble ${String(m.senderId) === artisanId ? 'bubble-out' : 'bubble-in'}">
+                        <div class="chat-bubble ${String(m.senderId || m.sender_id) === artisanId ? 'bubble-out' : 'bubble-in'}">
                             ${m.content}
-                            <span class="chat-time">${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span class="chat-time">${new Date(m.timestamp || m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                     `).join('');
                 }
             } else {
-                chatInfo = mockData.chats.find(c => String(c.id) === activeChatId);
+                chatInfo = artisanDashboardData.chats.find(c => String(c.id) === activeChatId);
                 if (chatInfo) {
                     body.innerHTML = `
                         <div class="chat-bubble bubble-in">
@@ -2042,7 +2012,7 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function sendChatMessage() {
+        async function sendChatMessage() {
             const inp = document.getElementById('chatMsgInput');
             const val = inp.value.trim();
             if (!val || !activeChatId) return;
@@ -2062,7 +2032,6 @@
 
             // Persistent Storage
             if (isRealChat) {
-                const allMessages = JSON.parse(localStorage.getItem('albane_messages') || '[]');
                 const newMessage = {
                     id: Date.now(),
                     artisanId: artisanId,
@@ -2074,8 +2043,7 @@
                     status: 'unread',
                     type: 'artisan_reply'
                 };
-                allMessages.push(newMessage);
-                localStorage.setItem('albane_messages', JSON.stringify(allMessages));
+                await api.addMessage(newMessage);
             }
 
             inp.value = '';
@@ -2145,7 +2113,7 @@
 
         async function saveArtisanProfile(btn) {
             const originalText = btn.innerHTML;
-            btn.innerHTML = `<i data-lucide="loader" class="spin"></i> ${t('saving') || 'جاري الحفظ...'}`;
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i> ' + (t('saving') || '???? ?????...');
             if (window.lucide) lucide.createIcons();
 
             const user = JSON.parse(localStorage.getItem('albane_user') || '{}');
@@ -2155,15 +2123,17 @@
             user.experience = document.getElementById('pExpInput').value;
             user.bio = document.getElementById('pBioInput').value;
             user.gallery = tempGallery;
+            user.role = 'artisan';
 
-            localStorage.setItem('albane_user', JSON.stringify(user));
-
-            setTimeout(() => {
-                btn.innerHTML = originalText;
+            const res = await api.updateProfile(user);
+            if (res.success) {
                 if (window.DashboardManager) DashboardManager.showToast('changes_saved_success', 'success');
                 loadArtisanProfile();
-                if (window.lucide) lucide.createIcons();
-            }, 1000);
+            } else if (window.DashboardManager) {
+                DashboardManager.showToast(res.message || '???? ??? ?????????', 'error');
+            }
+            btn.innerHTML = originalText;
+            if (window.lucide) lucide.createIcons();
         }
 
         function updatePassword() {
