@@ -1,4 +1,4 @@
-﻿-- lharfa.ma Supabase live update
+-- lharfa.ma Supabase live update
 -- Run this whole file in Supabase SQL Editor.
 
 create extension if not exists pgcrypto;
@@ -56,6 +56,19 @@ alter table public.activities enable row level security;
 alter table public.messages enable row level security;
 alter table public.reviews enable row level security;
 
+
+drop policy if exists "artisans_public_read" on public.artisans;
+create policy "artisans_public_read" on public.artisans
+for select using (true);
+
+drop policy if exists "artisans_insert_authenticated" on public.artisans;
+create policy "artisans_insert_authenticated" on public.artisans
+for insert to authenticated with check (true);
+
+drop policy if exists "artisans_update_owner_or_admin" on public.artisans;
+create policy "artisans_update_owner_or_admin" on public.artisans
+for update to authenticated using (user_id = auth.uid() or public.is_admin(auth.uid()))
+with check (user_id = auth.uid() or public.is_admin(auth.uid()));
 create or replace function public.is_admin(uid uuid)
 returns boolean
 language sql

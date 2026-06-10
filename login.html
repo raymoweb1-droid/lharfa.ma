@@ -458,38 +458,22 @@
             const password = document.getElementById('loginPassword').value;
 
             try {
-                // If api object exists, use it
-                if (window.api && typeof api.login === 'function') {
-                    const data = await api.login(email, password);
-                    if (data.success) {
-                        localStorage.setItem('albane_token', data.token);
-                        localStorage.setItem('albane_user', JSON.stringify(data.user));
-                        const params = new URLSearchParams(window.location.search);
-                        const role = data.user.role;
-                        const redirect = params.get('redirect') || (role === 'artisan' ? 'artisan-dashboard.html' : (role === 'admin' ? 'admin-dashboard.html' : 'client-dashboard.html'));
-                        window.location.href = redirect;
-                        return;
-                    } else {
-                        throw new Error(data.message || 'Login failed');
-                    }
+                if (!window.api || typeof api.login !== 'function') {
+                    throw new Error('Supabase API is not ready. Reload the page and try again.');
                 }
-                
-                // Fallback demo login
-                if (email === 'client@lharfa.ma' && password === '123456') {
-                    localStorage.setItem('albane_user', JSON.stringify({ id: 2, name: 'Jalal', role: 'client' }));
-                    localStorage.setItem('albane_token', 'demo');
-                    window.location.href = 'client-dashboard.html';
-                } else if (email === 'artisan@lharfa.ma' && password === '123456') {
-                    localStorage.setItem('albane_user', JSON.stringify({ id: 1, name: 'Ahmed', role: 'artisan' }));
-                    localStorage.setItem('albane_token', 'demo');
-                    window.location.href = 'artisan-dashboard.html';
-                } else if (email === 'admin@lharfa.ma' && password === 'admin123') {
-                    localStorage.setItem('albane_user', JSON.stringify({ id: 0, name: 'Admin Account', role: 'admin' }));
-                    localStorage.setItem('albane_token', 'demo');
-                    window.location.href = 'admin-dashboard.html';
-                } else {
-                    throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+
+                const data = await api.login(email, password);
+                if (data.success) {
+                    localStorage.setItem('albane_token', data.token);
+                    localStorage.setItem('albane_user', JSON.stringify(data.user));
+                    const params = new URLSearchParams(window.location.search);
+                    const role = data.user.role;
+                    const redirect = params.get('redirect') || (role === 'artisan' ? 'artisan-dashboard.html' : (role === 'admin' ? 'admin-dashboard.html' : 'client-dashboard.html'));
+                    window.location.href = redirect;
+                    return;
                 }
+
+                throw new Error(data.message || 'Login failed');
             } catch (err) {
                 errMsg.textContent = err.message;
                 errBox.style.display = 'flex';

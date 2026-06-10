@@ -30,6 +30,44 @@
         catch (e) { return {}; }
     }
 
+    async getCurrentUser() {
+        if (!this.isSupabaseEnabled) return this.notConfigured(null);
+        const { data: authData, error: authError } = await this.supabase.auth.getUser();
+        if (authError || !authData.user) {
+            localStorage.removeItem('albane_token');
+            localStorage.removeItem('albane_user');
+            return { success: false, message: authError?.message || 'No active Supabase session.', user: null };
+        }
+
+        const fallback = {
+            id: authData.user.id,
+            email: authData.user.email,
+            name: authData.user.user_metadata?.name,
+            role: authData.user.user_metadata?.role || 'client',
+            phone: authData.user.user_metadata?.phone || '',
+            city: authData.user.user_metadata?.city || '',
+            specialty: authData.user.user_metadata?.specialty || ''
+        };
+
+        let { data: profile, error } = await this.supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', authData.user.id)
+            .maybeSingle();
+
+        if (!profile && !error) {
+            const upsert = await this.supabase.from('profiles').upsert(fallback).select('*').single();
+            profile = upsert.data;
+            error = upsert.error;
+        }
+
+        if (error) return { success: false, message: error.message, user: this.normalizeProfile(null, fallback) };
+        const user = this.normalizeProfile(profile, fallback);
+        if (user.role === 'artisan') await this.ensureArtisanProfile(user);
+        localStorage.setItem('albane_user', JSON.stringify(user));
+        return { success: true, user, data: user };
+    }
+
     normalizeProfile(profile, fallback = {}) {
         const data = profile || fallback || {};
         return {
@@ -48,12 +86,41 @@
         if (!row) return row;
         return {
             ...row,
+            avatar: row.avatar || row.image || '',
             isElite: row.isElite ?? row.is_elite ?? false,
             exp: row.exp ?? row.experience_years ?? row.experience ?? 0,
             experience: row.experience ?? row.experience_years ?? row.exp ?? 0,
             spec: row.spec || row.category || row.specialty || '',
             portfolio: row.portfolio || row.gallery || []
         };
+    }
+
+    normalizeArtisanPayload(data = {}) {
+        const specialty = data.specialty || data.category || data.spec || 'general';
+        return {
+            user_id: data.id || data.user_id || data.userId || null,
+            name: data.name || data.email?.split('@')[0] || 'Artisan',
+            city: data.city || 'marrakech',
+            category: specialty,
+            spec: specialty,
+            bio: data.bio || '',
+            experience_years: Number(data.experience || data.experience_years || 1),
+            image: data.avatar || data.image || '',
+            verified: Boolean(data.verified),
+            is_elite: Boolean(data.isElite || data.is_elite),
+            status: data.status || 'active'
+        };
+    }
+
+    async ensureArtisanProfile(user) {
+        if (!this.isSupabaseEnabled || !user || user.role !== 'artisan') return { success: true, data: null };
+        const payload = this.normalizeArtisanPayload(user);
+        const { data, error } = await this.supabase
+            .from('artisans')
+            .upsert(payload, { onConflict: 'user_id' })
+            .select('*')
+            .single();
+        return error ? { success: false, message: error.message } : { success: true, data: this.normalizeArtisan(data) };
     }
 
     normalizeTool(row) {
@@ -118,16 +185,7 @@
         if (data.user) {
             await this.supabase.from('profiles').upsert({ id: data.user.id, email: form.email, ...metadata });
             if (metadata.role === 'artisan') {
-                await this.supabase.from('artisans').upsert({
-                    user_id: data.user.id,
-                    name: metadata.name,
-                    city: metadata.city,
-                    category: metadata.specialty,
-                    spec: metadata.specialty,
-                    verified: false,
-                    is_elite: false,
-                    status: 'pending'
-                }, { onConflict: 'user_id' });
+                await this.ensureArtisanProfile({ id: data.user.id, email: form.email, ...metadata });
             }
         }
 
@@ -155,17 +213,7 @@
         if (error) return { success: false, message: error.message };
 
         if (payload.role === 'artisan') {
-            await this.supabase.from('artisans').upsert({
-                user_id: user.id,
-                name: payload.name,
-                city: payload.city,
-                category: payload.specialty,
-                spec: payload.specialty,
-                bio: data.bio || '',
-                experience_years: Number(data.experience || data.experience_years || 0),
-                image: payload.avatar,
-                status: data.status || 'active'
-            }, { onConflict: 'user_id' });
+            await this.ensureArtisanProfile({ ...user, ...payload, bio: data.bio || '', experience: data.experience || data.experience_years || 1 });
         }
 
         const normalized = this.normalizeProfile(profile, payload);

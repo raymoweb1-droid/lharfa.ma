@@ -1743,9 +1743,6 @@
             const feed = document.getElementById('activityFeed');
             feed.innerHTML = currentData.activities.slice(0, 6).map(act => {
                 let detailText = act.text;
-                // Make activities more detailed
-                if(act.icon === 'user-plus') detailText = `حرفي جديد من ${['تارودانت', 'مراكش', 'أكادير'][Math.floor(Math.random()*3)]} انضم للمنصة الآن`;
-                if(act.icon === 'calendar-check') detailText = `طلب خدمة جديد تم تسجيله في ${['تارودانت', 'أكادير'][Math.floor(Math.random()*2)]}`;
                 
                 return `
                 <div class="activity-item">

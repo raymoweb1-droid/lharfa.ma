@@ -770,7 +770,7 @@
                         </div>
                         <div>
                             <p class="stat-label" data-i18n="active_bookings">حجوزات جارية</p>
-                            <h3 class="stat-val">04</h3>
+                            <h3 class="stat-val" id="clientActiveBookingsCount">0</h3>
                         </div>
                     </div>
                     <div class="stat-card-v3" style="border-inline-start: 5px solid #10B981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(15, 23, 42, 0.4) 100%);">
@@ -779,7 +779,7 @@
                         </div>
                         <div>
                             <p class="stat-label" data-i18n="unread_msg">رسائل جديدة</p>
-                            <h3 class="stat-val">02</h3>
+                            <h3 class="stat-val" id="clientUnreadMessagesCount">0</h3>
                         </div>
                     </div>
                     <div class="stat-card-v3" style="border-inline-start: 5px solid #F59E0B; background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(15, 23, 42, 0.4) 100%);">
@@ -788,7 +788,7 @@
                         </div>
                         <div>
                             <p class="stat-label" data-i18n="my_reviews">تقييماتي</p>
-                            <h3 class="stat-val">12</h3>
+                            <h3 class="stat-val" id="clientReviewsCount">0</h3>
                         </div>
                     </div>
                 </div>
@@ -869,34 +869,35 @@
                     <div class="ms-chat"
                         style="display: flex; flex-direction: column; background: transparent; position: relative;">
                         <div id="chatHeader"
-                            style="padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); gap: 10px;">
-                            <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
+                            style="padding: 20px 25px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); gap: 15px; flex-wrap: nowrap;">
+                            <button class="btn-premium btn-outline-premium"
+                                style="border-radius: 10px; padding: 8px 16px; font-size: 12px; flex-shrink: 0; white-space: nowrap; display: flex; align-items: center; gap: 6px;"
+                                onclick="handleQuickCall()">
+                                <i data-lucide="phone" style="width: 14px; height: 14px;"></i> <span
+                                    data-i18n="quick_call">اتصال</span>
+                            </button>
+                            <div style="display: flex; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; gap: 12px;">
+                                <div style="text-align: right; min-width: 0; display: flex; flex-direction: column; justify-content: center;">
+                                    <h4 id="chatName"
+                                        style="font-weight: 950; font-size: 16px; margin: 0; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        -</h4>
+                                    <p
+                                        style="font-size: 11px; color: var(--success-green); font-weight: 900; margin: 2px 0 0 0; opacity: 0.85; display: flex; align-items: center; gap: 4px; justify-content: flex-end;">
+                                        <span style="width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span>
+                                        <span data-i18n="online_now">نشط الآن</span></p>
+                                </div>
+                                <div style="position: relative; flex-shrink: 0;">
+                                    <img src="" id="chatAvatar"
+                                        style="width: 44px; height: 44px; border-radius: 14px; object-fit: cover; border: 2px solid var(--primary-orange); box-shadow: 0 4px 12px rgba(255, 63, 0, 0.15);">
+                                    <span
+                                        style="position: absolute; bottom: -3px; left: -3px; width: 12px; height: 12px; background: #10B981; border: 2.5px solid #0F172A; border-radius: 50%;"></span>
+                                </div>
                                 <button class="mobile-back-btn"
-                                    style="display: none; background: transparent; border: none; color: white; width: 35px; height: 35px; align-items: center; justify-content: center; flex-shrink: 0;"
+                                    style="display: none; background: transparent; border: none; color: white; width: 35px; height: 35px; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;"
                                     onclick="closeMobileChat()">
                                     <i data-lucide="chevron-right" style="width: 24px; height: 24px;"></i>
                                 </button>
-                                <div style="position: relative; flex-shrink: 0; margin-inline-start: 5px;">
-                                    <img src="" id="chatAvatar"
-                                        style="width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--primary-orange-light);">
-                                    <span
-                                        style="position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; background: #10B981; border: 2px solid #0B1120; border-radius: 50%;"></span>
-                                </div>
-                                <div style="text-align: right; margin-inline-start: 12px; min-width: 0;">
-                                    <h4 id="chatName"
-                                        style="font-weight: 950; font-size: 15px; margin: 0; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        -</h4>
-                                    <p
-                                        style="font-size: 10px; color: var(--success-green); font-weight: 900; margin: 0; opacity: 0.8;">
-                                        <span data-i18n="online_now">نشط الآن</span></p>
-                                </div>
                             </div>
-                            <button class="btn-premium btn-outline-premium"
-                                style="border-radius: 10px; padding: 6px 12px; font-size: 11px; flex-shrink: 0;"
-                                onclick="handleQuickCall()">
-                                <i data-lucide="phone" style="width: 12px;"></i> <span
-                                    data-i18n="quick_call">اتصال</span>
-                            </button>
                         </div>
                         <div id="chatBody"
                             style="flex: 1; padding: 35px; overflow-y: auto; background: transparent; display: flex; flex-direction: column; gap: 20px;">
@@ -907,16 +908,16 @@
                             </div>
                         </div>
                         <div
-                            style="padding: 15px 20px; border-top: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.02); display: flex; gap: 10px; align-items: center;">
+                            style="padding: 18px 25px; border-top: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.02); display: flex; gap: 12px; align-items: center; flex-wrap: nowrap;">
+                            <button class="btn-premium btn-indigo"
+                                style="width: 54px; height: 54px; min-width: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; box-shadow: 0 8px 20px rgba(255, 63, 0, 0.25);"
+                                onclick="sendChatMessage()">
+                                <i data-lucide="send-horizontal" style="width: 22px; height: 22px;"></i>
+                            </button>
                             <input type="text" class="premium-input" id="chatMsgInput" placeholder="اكتب رسالة..."
                                 data-i18n-placeholder="write_message_placeholder"
-                                style="flex: 1; height: 50px; font-size: 15px; margin-top: 0; padding: 0 15px;"
+                                style="flex: 1; height: 54px; font-size: 15px; margin-top: 0; padding: 0 18px; border-radius: 14px; font-family: 'Tajawal', sans-serif; font-weight: 600;"
                                 onkeyup="if(event.key==='Enter') sendChatMessage()">
-                            <button class="btn-premium btn-indigo"
-                                style="width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"
-                                onclick="sendChatMessage()">
-                                <i data-lucide="send-horizontal" style="width: 20px; height: 20px;"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -1001,15 +1002,40 @@
     </div>
 
     <script>
-        const clientDashboardData = { bookings: [], chats: [] };
+        const clientDashboardData = { bookings: [], chats: [], messages: [], reviews: [], user: null };
 
         async function loadClientDashboardData() {
             if (!window.api) return clientDashboardData;
-            const currentUser = JSON.parse(localStorage.getItem('albane_user') || '{}');
-            const res = await api.getBookings(currentUser.id ? { client_id: currentUser.id } : {});
-            clientDashboardData.bookings = res.success ? (res.data || []) : [];
+            const current = await api.getCurrentUser();
+            if (!current.success || !current.user) {
+                window.location.href = 'login.html';
+                return clientDashboardData;
+            }
+            const currentUser = current.user;
+            clientDashboardData.user = currentUser;
+            const [bookingsRes, messagesRes, reviewsRes] = await Promise.all([
+                api.getBookings({ client_id: currentUser.id }),
+                api.getMessages(),
+                api.getReviews()
+            ]);
+            clientDashboardData.bookings = bookingsRes.success ? (bookingsRes.data || []) : [];
+            clientDashboardData.messages = messagesRes.success ? (messagesRes.data || []) : [];
+            clientDashboardData.reviews = reviewsRes.success ? (reviewsRes.data || []).filter((r) => String(r.client_id || '') === String(currentUser.id)) : [];
             clientDashboardData.chats = [];
+            updateClientStats();
             return clientDashboardData;
+        }
+
+        function updateClientStats() {
+            const active = clientDashboardData.bookings.filter((b) => ['accepted', 'pending', 'new'].includes(b.status)).length;
+            const unread = clientDashboardData.messages.filter((m) => String(m.receiver_id || m.receiverId || '') === String(clientDashboardData.user?.id || '') && m.status === 'unread').length;
+            const reviews = clientDashboardData.reviews.length;
+            const activeEl = document.getElementById('clientActiveBookingsCount');
+            const unreadEl = document.getElementById('clientUnreadMessagesCount');
+            const reviewsEl = document.getElementById('clientReviewsCount');
+            if (activeEl) activeEl.textContent = String(active).padStart(2, '0');
+            if (unreadEl) unreadEl.textContent = String(unread).padStart(2, '0');
+            if (reviewsEl) reviewsEl.textContent = String(reviews).padStart(2, '0');
         }
 
         function t(key) {

@@ -613,23 +613,19 @@
             const city = document.getElementById('regCity')?.value;
 
             try {
-                if (window.api && typeof api.register === 'function') {
-                    const data = await api.register({ name, email, phone, password, role, specialty, city });
-                    if (data.success) {
-                        localStorage.setItem('albane_token', data.token);
-                        localStorage.setItem('albane_user', JSON.stringify(data.user));
-                        window.location.href = data.user.role === 'artisan' ? 'artisan-dashboard.html' : (data.user.role === 'admin' ? 'admin-dashboard.html' : 'client-dashboard.html');
-                        return;
-                    } else {
-                        throw new Error(data.message || 'Registration failed');
-                    }
+                if (!window.api || typeof api.register !== 'function') {
+                    throw new Error('Supabase API is not ready. Reload the page and try again.');
                 }
-                
-                // Fallback demo
-                const user = { id:Date.now(), name, email, phone, role, specialty, city, avatar:`https://ui-avatars.com/api/?name=${encodeURIComponent(name)}` };
-                localStorage.setItem('albane_user', JSON.stringify(user));
-                localStorage.setItem('albane_token', 'demo');
-                window.location.href = role === 'artisan' ? 'artisan-dashboard.html' : (role === 'admin' ? 'admin-dashboard.html' : 'client-dashboard.html');
+
+                const data = await api.register({ name, email, phone, password, role, specialty, city });
+                if (data.success) {
+                    localStorage.setItem('albane_token', data.token);
+                    localStorage.setItem('albane_user', JSON.stringify(data.user));
+                    window.location.href = data.user.role === 'artisan' ? 'artisan-dashboard.html' : (data.user.role === 'admin' ? 'admin-dashboard.html' : 'client-dashboard.html');
+                    return;
+                }
+
+                throw new Error(data.message || 'Registration failed');
             } catch (err) {
                 errMsg.textContent = err.message;
                 errBox.style.display = 'flex';
